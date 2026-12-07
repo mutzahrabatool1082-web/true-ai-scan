@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Video Forensic Analysis Detail</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Phosphor Icons -->
+<link href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css" rel="stylesheet">
+<link href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/fill/style.css" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#0A1322',
+              surface: '#0f1b2d',
+              surfaceDim: '#08101d',
+              surfaceCard: '#132238',
+              surfaceElevated: '#172842',
+              border: '#1f3453',
+              borderLight: '#2a446c',
+              cyan: '#51D7F4',
+              cyanHover: '#3ec7e6',
+              cyanGlow: 'rgba(81, 215, 244, 0.25)',
+              green: '#4EDEA3',
+              greenGlow: 'rgba(78, 222, 163, 0.2)',
+              red: '#FF4D6D',
+              redDark: '#8B1528',
+              amber: '#FFB74D',
+              textPrimary: '#F1F5F9',
+              textSecondary: '#94A3B8',
+              textMuted: '#64748B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Custom Scrollbar for frame strip */
+    .frame-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .frame-scroll::-webkit-scrollbar-track {
+      background: #0d1829;
+      border-radius: 4px;
+    }
+    .frame-scroll::-webkit-scrollbar-thumb {
+      background: #233b5d;
+      border-radius: 4px;
+    }
+    .frame-scroll::-webkit-scrollbar-thumb:hover {
+      background: #51D7F4;
+    }
+
+    /* Subtle pulsing animations */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.03); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    /* Radar scan effect line */
+    @keyframes scanline {
+      0% { top: 0%; opacity: 0.8; }
+      50% { opacity: 0.3; }
+      100% { top: 100%; opacity: 0.8; }
+    }
+    .scanner-line {
+      animation: scanline 3s linear infinite;
+    }
+  </style>
+</link></link></head>
+<body class="bg-brand-bg text-brand-textPrimary font-sans antialiased min-h-screen pb-12 selection:bg-brand-cyan/20 selection:text-brand-cyan">
+<!-- Mobile Container Wrapper -->
+<div class="max-w-md mx-auto w-full px-4 pt-3 pb-8">
+<!-- Top App Bar / Header -->
+<header class="sticky top-0 z-30 bg-brand-bg/95 backdrop-blur-md pt-2 pb-3 mb-2 border-b border-brand-border/40">
+<div class="flex items-center justify-between">
+<!-- Back Navigation Button -->
+<button aria-label="Go back" class="w-10 h-10 rounded-xl bg-brand-surface border border-brand-border/70 flex items-center justify-center text-brand-textPrimary hover:border-brand-cyan hover:text-brand-cyan transition-all duration-200 active:scale-95 shadow-sm" id="btn-back">
+<i class="ph ph-caret-left text-xl font-bold"></i>
+</button>
+<!-- Title & Brand Tag -->
+<div class="text-center flex-1 px-2">
+<div class="flex items-center justify-center gap-1.5 text-[10px] tracking-widest font-mono text-brand-cyan uppercase font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-cyan animate-pulse"></span>
+            TRUE AI SCAN • FORENSICS
+          </div>
+<h1 class="text-sm font-bold tracking-tight text-white uppercase mt-0.5 truncate">
+            Video Forensic Analysis Detail
+          </h1>
+</div>
+<!-- Profile & Settings Controls -->
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-xl bg-brand-surface border border-brand-border/70 flex items-center justify-center text-brand-textSecondary hover:text-brand-cyan hover:border-brand-cyan/60 transition-all duration-200 active:scale-95" id="btn-settings">
+<i class="ph ph-sliders-horizontal text-lg"></i>
+</button>
+<div class="relative">
+<button class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-surfaceElevated to-brand-surface border border-brand-border/80 flex items-center justify-center overflow-hidden hover:border-brand-cyan/80 transition-all duration-200" id="btn-profile">
+<span class="font-mono text-xs font-bold text-brand-cyan">TS</span>
+<span class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-brand-green border border-brand-bg"></span>
+</button>
+</div>
+</div>
+</div>
+</header>
+<!-- Source File & Demo Data Flag Pill -->
+<div class="flex items-center justify-between bg-brand-surfaceDim border border-brand-border/60 rounded-xl px-3.5 py-2 mb-3 shadow-inner">
+<div class="flex items-center gap-2 overflow-hidden">
+<i class="ph-fill ph-video text-brand-cyan text-base shrink-0"></i>
+<span class="font-mono text-xs text-brand-textPrimary font-medium truncate">sample_video.mp4</span>
+</div>
+<span class="font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-brand-cyan/10 border border-brand-cyan/30 text-brand-cyan tracking-wider shrink-0">
+        DEMO DATA
+      </span>
+</div>
+<!-- Section 1: Video Inspection Card -->
+<section class="bg-brand-surface border border-brand-border rounded-2xl p-3.5 mb-4 shadow-lg relative overflow-hidden">
+<!-- Glow ambient background decoration -->
+<div class="absolute -top-16 -right-16 w-32 h-32 bg-brand-cyan/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-[11px] font-mono font-semibold tracking-wider text-brand-cyan flex items-center gap-1.5 uppercase">
+<i class="ph ph-scan text-sm"></i> Video Viewport Inspection
+        </span>
+<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-border/50 text-brand-textSecondary border border-brand-border">
+          RAW H.264
+        </span>
+</div>
+<!-- Video Preview HUD Screen -->
+<div class="relative w-full aspect-video rounded-xl bg-brand-surfaceDim border border-brand-borderLight overflow-hidden group select-none shadow-inner">
+<!-- Target Frame Visual Representation -->
+<img alt="Video Forensic Subject Frame" class="w-full h-full object-cover opacity-85 filter contrast-110 brightness-95" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<!-- Scanner Line -->
+<div class="scanner-line absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-brand-cyan to-transparent pointer-events-none"></div>
+<!-- Forensic HUD Overlays -->
+<div class="absolute inset-0 pointer-events-none p-3 flex flex-col justify-between">
+<!-- Top HUD Data -->
+<div class="flex items-center justify-between text-[10px] font-mono">
+<span class="bg-brand-surfaceDim/90 border border-brand-cyan/40 px-2 py-0.5 rounded text-brand-cyan flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-cyan animate-ping"></span>
+              ROI_FACE #01 [TEMPORAL_LAG]
+            </span>
+<span class="bg-brand-redDark/80 border border-brand-red/50 text-white px-2 py-0.5 rounded font-bold">
+              WARP: 98.4%
+            </span>
+</div>
+<!-- Central Facial Bounding Box -->
+<div class="mx-auto w-32 h-36 border border-brand-cyan/70 border-dashed rounded-lg relative flex items-center justify-center">
+<!-- Reticle Corners -->
+<span class="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-brand-cyan"></span>
+<span class="absolute -top-1 -right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-brand-cyan"></span>
+<span class="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-brand-cyan"></span>
+<span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-brand-cyan"></span>
+<div class="text-[9px] font-mono text-brand-cyan/90 bg-brand-surfaceDim/80 px-1.5 py-0.5 rounded border border-brand-cyan/30">
+              LIP_SYNC: -62ms
+            </div>
+</div>
+<!-- Bottom Status Pill -->
+<div class="flex items-center justify-between text-[9px] font-mono text-brand-textSecondary bg-brand-surfaceDim/85 px-2 py-1 rounded border border-brand-border/60">
+<span>RESIDUAL: 0.964</span>
+<span class="text-brand-cyan">SPECTRAL FFT: ACTIVE</span>
+</div>
+</div>
+<!-- Central Play / Pause Button Overlay -->
+<button aria-label="Toggle Playback" class="absolute inset-0 m-auto w-12 h-12 rounded-full bg-brand-cyan text-brand-bg flex items-center justify-center shadow-lg shadow-brand-cyan/40 hover:scale-105 active:scale-95 transition-all duration-200 z-10" id="btn-video-play">
+<i class="ph-fill ph-play text-xl ml-0.5" id="play-icon"></i>
+</button>
+</div>
+<!-- Interactive Playback Timeline -->
+<div class="mt-3.5 px-1">
+<div class="flex items-center justify-between text-[11px] font-mono text-brand-textSecondary mb-1.5">
+<span class="text-brand-cyan font-semibold" id="time-current">00:08.40</span>
+<span class="text-[10px] text-brand-textMuted">FRAME: 252 / 540</span>
+<span class="text-brand-textMuted" id="time-total">00:18.00</span>
+</div>
+<!-- Custom Track & Range Slider -->
+<div class="relative w-full h-3 flex items-center cursor-pointer group" id="timeline-container">
+<!-- Background track -->
+<div class="w-full h-1.5 rounded-full bg-brand-surfaceDim border border-brand-border overflow-hidden relative">
+<!-- Anomaly flagged region marker on the timeline -->
+<div class="absolute left-[30%] width-[45%] h-full bg-brand-red/40 border-x border-brand-red"></div>
+<!-- Current progress fill -->
+<div class="h-full bg-gradient-to-r from-brand-cyan to-brand-green w-[46.6%] rounded-full relative" id="timeline-fill"></div>
+</div>
+<!-- Scrubber thumb -->
+<div class="absolute left-[46.6%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-brand-cyan shadow-md group-hover:scale-110 transition-transform" id="timeline-thumb"></div>
+</div>
+<!-- Controls Row -->
+<div class="flex items-center justify-between mt-2.5 pt-2 border-t border-brand-border/40">
+<div class="flex items-center gap-1.5">
+<button class="p-1.5 rounded-lg bg-brand-surfaceDim border border-brand-border/60 text-brand-textSecondary hover:text-brand-cyan transition-colors" id="btn-step-back" title="Step backward 1s">
+<i class="ph ph-skip-back text-sm"></i>
+</button>
+<button class="px-2.5 py-1 rounded-lg bg-brand-cyan/15 border border-brand-cyan/40 text-brand-cyan text-xs font-mono font-semibold flex items-center gap-1 hover:bg-brand-cyan/25 transition-colors" id="btn-play-toggle-mini">
+<i class="ph-fill ph-play text-xs" id="mini-play-icon"></i> Play
+            </button>
+<button class="p-1.5 rounded-lg bg-brand-surfaceDim border border-brand-border/60 text-brand-textSecondary hover:text-brand-cyan transition-colors" id="btn-step-fwd" title="Step forward 1s">
+<i class="ph ph-skip-forward text-sm"></i>
+</button>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="p-1.5 rounded-lg bg-brand-surfaceDim border border-brand-border/60 text-brand-textSecondary hover:text-brand-cyan transition-colors" id="btn-volume" title="Audio Stream">
+<i class="ph ph-speaker-high text-sm"></i>
+</button>
+<button class="p-1.5 rounded-lg bg-brand-surfaceDim border border-brand-border/60 text-brand-textSecondary hover:text-brand-cyan transition-colors" id="btn-fullscreen" title="Expand Viewport">
+<i class="ph ph-corners-out text-sm"></i>
+</button>
+</div>
+</div>
+</div>
+<!-- Technical Metadata 2x3 Grid -->
+<div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-brand-border/50 text-left">
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">Duration</span>
+<span class="font-mono text-xs font-semibold text-white">00:18.00</span>
+</div>
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">Resolution</span>
+<span class="font-mono text-xs font-semibold text-white">1080×1920</span>
+</div>
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">Frame Rate</span>
+<span class="font-mono text-xs font-semibold text-brand-cyan">30.00 FPS</span>
+</div>
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">File Size</span>
+<span class="font-mono text-xs font-semibold text-white">24.8 MB</span>
+</div>
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">Format</span>
+<span class="font-mono text-xs font-semibold text-white">MP4 (H.264)</span>
+</div>
+<div class="bg-brand-surfaceDim/90 p-2 rounded-xl border border-brand-border/50">
+<span class="block text-[9px] font-mono text-brand-textMuted uppercase">Audio Codec</span>
+<span class="font-mono text-xs font-semibold text-white">AAC 48kHz</span>
+</div>
+</div>
+</section>
+<!-- Section 2: AI Detection Result Card -->
+<section class="bg-brand-surface border border-brand-border rounded-2xl p-4 mb-4 shadow-lg relative overflow-hidden">
+<!-- Top header line with classification pills -->
+<div class="flex items-center justify-between mb-3">
+<span class="text-[11px] font-mono font-semibold tracking-wider text-brand-textSecondary uppercase">
+          FORENSIC CLASSIFICATION
+        </span>
+<!-- Status Badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-red/15 text-brand-red border border-brand-red/40">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-red animate-ping"></span>
+          HIGH CONFIDENCE
+        </span>
+</div>
+<!-- Classification State Badges -->
+<div class="grid grid-cols-3 gap-1.5 p-1 bg-brand-surfaceDim rounded-xl border border-brand-border/70 mb-4">
+<button class="py-1.5 px-2 rounded-lg bg-brand-red text-white text-[11px] font-bold tracking-tight shadow-sm flex items-center justify-center gap-1">
+<i class="ph-fill ph-warning-circle text-xs"></i> AI-Generated
+        </button>
+<button class="py-1.5 px-2 rounded-lg text-brand-textMuted text-[11px] font-medium hover:text-white transition-colors">
+          Authentic
+        </button>
+<button class="py-1.5 px-2 rounded-lg text-brand-textMuted text-[11px] font-medium hover:text-white transition-colors">
+          Inconclusive
+        </button>
+</div>
+<!-- Main Result Score with Circular Gauge -->
+<div class="flex items-center justify-between gap-4 bg-brand-surfaceElevated/70 p-3.5 rounded-xl border border-brand-border/80">
+<!-- Left: Textual Summary & Confidence -->
+<div class="flex-1">
+<span class="text-[11px] font-mono text-brand-cyan uppercase tracking-wider block font-semibold">Synthetic Probability</span>
+<h2 class="text-2xl font-black text-white tracking-tight mt-0.5 flex items-baseline gap-1">
+            97.8<span class="text-base text-brand-red font-bold">%</span>
+</h2>
+<p class="text-xs text-brand-textSecondary mt-1 leading-snug">
+            Deepfake video manipulation confirmed across facial landmarks and viseme synthesis.
+          </p>
+</div>
+<!-- Right: SVG Circular Gauge -->
+<div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<!-- Background circle -->
+<path class="text-brand-surfaceDim stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3.2"></path>
+<!-- Gauge Progress stroke (97.8% = ~97.8 stroke-dasharray) -->
+<path class="text-brand-red stroke-current transition-all duration-1000 ease-out" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="97.8, 100" stroke-linecap="round" stroke-width="3.2"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<i class="ph-fill ph-shield-warning text-brand-red text-lg"></i>
+<span class="font-mono text-[9px] font-bold text-white uppercase mt-0.5">SYNTH</span>
+</div>
+</div>
+</div>
+<!-- Quick Forensic Diagnostic Explanation -->
+<div class="mt-3 text-xs text-brand-textSecondary font-normal bg-brand-surfaceDim/50 p-2.5 rounded-lg border border-brand-border/40 leading-relaxed">
+<span class="text-brand-cyan font-mono font-medium">Diagnostic Note:</span> Latent boundary flicker and high temporal discontinuity in lip phoneme transitions (visemes #04–#12) reveal diffusion-based face swap re-enactment.
+      </div>
+</section>
+<!-- Section 3: Forensic Diagnostics (4 Separate Cards) -->
+<section class="mb-4">
+<div class="flex items-center justify-between mb-2 px-1">
+<h3 class="text-xs font-mono font-semibold tracking-wider text-brand-cyan uppercase flex items-center gap-1.5">
+<i class="ph ph-chart-polar text-sm"></i> Deep Telemetry Indicators
+        </h3>
+<span class="text-[10px] font-mono text-brand-textMuted">4 VECTORS MATCHED</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<!-- 1. Frame Consistency Analysis -->
+<div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-semibold text-white">Frame Consistency</span>
+<span class="w-2 h-2 rounded-full bg-brand-red shadow-sm shadow-brand-red"></span>
+</div>
+<p class="text-[11px] text-brand-textSecondary leading-tight">Inter-frame optical flow variance</p>
+</div>
+<div class="mt-2.5 pt-2 border-t border-brand-border/50 flex items-center justify-between font-mono">
+<span class="text-[10px] text-brand-red font-bold uppercase">94.6% Anomaly</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-brand-red/10 text-brand-red border border-brand-red/30">FAILED</span>
+</div>
+</div>
+<!-- 2. Facial Movement Consistency -->
+<div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-semibold text-white">Facial Movement</span>
+<span class="w-2 h-2 rounded-full bg-brand-red shadow-sm shadow-brand-red"></span>
+</div>
+<p class="text-[11px] text-brand-textSecondary leading-tight">Blink cadence &amp; gaze divergence</p>
+</div>
+<div class="mt-2.5 pt-2 border-t border-brand-border/50 flex items-center justify-between font-mono">
+<span class="text-[10px] text-brand-red font-bold uppercase">98.1% Latent</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-brand-red/10 text-brand-red border border-brand-red/30">FAILED</span>
+</div>
+</div>
+<!-- 3. Temporal Artifact Detection -->
+<div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-semibold text-white">Temporal Artifacts</span>
+<span class="w-2 h-2 rounded-full bg-brand-red shadow-sm shadow-brand-red"></span>
+</div>
+<p class="text-[11px] text-brand-textSecondary leading-tight">Jawline warping &amp; texture flicker</p>
+</div>
+<div class="mt-2.5 pt-2 border-t border-brand-border/50 flex items-center justify-between font-mono">
+<span class="text-[10px] text-brand-red font-bold uppercase">92.4% Jitter</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-brand-red/10 text-brand-red border border-brand-red/30">FAILED</span>
+</div>
+</div>
+<!-- 4. Audio-Visual Synchronization -->
+<div class="bg-brand-surface border border-brand-border rounded-xl p-3 flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-semibold text-white">A/V Sync (Viseme)</span>
+<span class="w-2 h-2 rounded-full bg-brand-amber shadow-sm shadow-brand-amber"></span>
+</div>
+<p class="text-[11px] text-brand-textSecondary leading-tight">Phoneme-to-mouth alignment</p>
+</div>
+<div class="mt-2.5 pt-2 border-t border-brand-border/50 flex items-center justify-between font-mono">
+<span class="text-[10px] text-brand-amber font-bold uppercase">-62ms Slip</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-brand-amber/10 text-brand-amber border border-brand-amber/30">FLAGGED</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Frame Analysis (Horizontal Scrollable Strip) -->
+<section class="bg-brand-surface border border-brand-border rounded-2xl p-3.5 mb-4 shadow-lg">
+<div class="flex items-center justify-between mb-2.5">
+<h3 class="text-xs font-mono font-semibold tracking-wider text-brand-cyan uppercase flex items-center gap-1.5">
+<i class="ph ph-film-strip text-sm"></i> Frame Extraction Strip
+        </h3>
+<span class="text-[10px] font-mono text-brand-textMuted">6 KEYFRAMES INSPECTED</span>
+</div>
+<!-- Horizontal Scrollable Container -->
+<div class="frame-scroll flex gap-2.5 overflow-x-auto pb-2 pt-1 select-none">
+<!-- Frame 1 -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border border-brand-border/80 rounded-xl p-1.5 cursor-pointer hover:border-brand-cyan transition-all">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 048" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:01.6</span>
+<span class="absolute bottom-1 right-1 bg-brand-green/90 text-brand-bg text-[7px] font-mono px-1 py-0.2 rounded font-bold">PASS</span>
+</div>
+<div class="text-[9px] font-mono text-brand-textSecondary truncate">FRM #048</div>
+<div class="text-[8px] font-mono text-brand-green font-medium">ORGANIC</div>
+</div>
+<!-- Frame 2 -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border border-brand-border/80 rounded-xl p-1.5 cursor-pointer hover:border-brand-cyan transition-all">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 114" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:03.8</span>
+<span class="absolute bottom-1 right-1 bg-brand-amber/90 text-brand-bg text-[7px] font-mono px-1 py-0.2 rounded font-bold">AMBIG</span>
+</div>
+<div class="text-[9px] font-mono text-brand-textSecondary truncate">FRM #114</div>
+<div class="text-[8px] font-mono text-brand-amber font-medium">SNR 42.1dB</div>
+</div>
+<!-- Frame 3 (Flagged Anomaly) -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border-2 border-brand-red rounded-xl p-1.5 cursor-pointer hover:scale-102 transition-all shadow-md shadow-brand-red/20">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 252" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:08.4</span>
+<span class="absolute bottom-1 right-1 bg-brand-red text-white text-[7px] font-mono px-1 py-0.2 rounded font-bold">SYNTH</span>
+</div>
+<div class="text-[9px] font-mono text-brand-red font-bold truncate">FRM #252 ★</div>
+<div class="text-[8px] font-mono text-brand-red font-semibold">WARP: 98%</div>
+</div>
+<!-- Frame 4 (Flagged Anomaly) -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border-2 border-brand-red rounded-xl p-1.5 cursor-pointer hover:scale-102 transition-all">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 310" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:10.3</span>
+<span class="absolute bottom-1 right-1 bg-brand-red text-white text-[7px] font-mono px-1 py-0.2 rounded font-bold">SYNTH</span>
+</div>
+<div class="text-[9px] font-mono text-brand-red font-bold truncate">FRM #310</div>
+<div class="text-[8px] font-mono text-brand-red font-semibold">LIP DISCORD</div>
+</div>
+<!-- Frame 5 -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border border-brand-border/80 rounded-xl p-1.5 cursor-pointer hover:border-brand-cyan transition-all">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 428" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:14.2</span>
+<span class="absolute bottom-1 right-1 bg-brand-red text-white text-[7px] font-mono px-1 py-0.2 rounded font-bold">SYNTH</span>
+</div>
+<div class="text-[9px] font-mono text-brand-textSecondary truncate">FRM #428</div>
+<div class="text-[8px] font-mono text-brand-red font-medium">EYE SPECULAR</div>
+</div>
+<!-- Frame 6 -->
+<div class="shrink-0 w-24 bg-brand-surfaceDim border border-brand-border/80 rounded-xl p-1.5 cursor-pointer hover:border-brand-cyan transition-all">
+<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-1.5 bg-brand-border/30">
+<img alt="Frame 512" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute top-1 left-1 bg-brand-bg/80 text-[8px] font-mono px-1 rounded text-white font-semibold">00:17.0</span>
+<span class="absolute bottom-1 right-1 bg-brand-green/90 text-brand-bg text-[7px] font-mono px-1 py-0.2 rounded font-bold">PASS</span>
+</div>
+<div class="text-[9px] font-mono text-brand-textSecondary truncate">FRM #512</div>
+<div class="text-[8px] font-mono text-brand-green font-medium">NATURAL</div>
+</div>
+</div>
+<p class="text-[10px] text-brand-textMuted mt-1 font-mono text-center">← Scroll horizontally to inspect extracted keyframes →</p>
+</section>
+<!-- Section 5: Analysis Summary & Advisory Notice -->
+<section class="bg-brand-surface border border-brand-border rounded-2xl p-4 mb-5 shadow-lg">
+<div class="flex items-center gap-2 mb-2 text-brand-textPrimary font-semibold text-xs uppercase tracking-wider font-mono">
+<i class="ph-fill ph-file-text text-brand-cyan text-sm"></i>
+        Forensic Summary &amp; Findings
+      </div>
+<p class="text-xs text-brand-textSecondary leading-relaxed mb-3">
+        The submitted video file <strong class="text-white font-mono">sample_video.mp4</strong> exhibits clear mathematical signatures of deepfake neural generation. Inter-frame optical coherence drops precipitously between timestamps <span class="font-mono text-brand-cyan">00:07.20</span> and <span class="font-mono text-brand-cyan">00:12.80</span>, accompanied by an audio-visual desynchronization threshold of <span class="font-mono text-brand-red">-62ms</span>.
+      </p>
+<!-- Advisory Disclaimer Notice Box -->
+<div class="flex items-start gap-2.5 bg-brand-surfaceDim border border-brand-border/70 p-3 rounded-xl">
+<i class="ph-fill ph-info text-brand-cyan text-base shrink-0 mt-0.5"></i>
+<div class="text-[11px] text-brand-textSecondary leading-snug">
+<strong class="text-brand-textPrimary font-semibold">Advisory Notice:</strong> AI detection telemetry is probabilistic and represents automated forensic heuristics. Results must not be treated as absolute or standalone legal proof and require human investigative verification.
+        </div>
+</div>
+</section>
+<!-- Section 6: Action Buttons -->
+<section class="space-y-2.5">
+<!-- 1. Download Forensic PDF Report (Primary Accent) -->
+<button class="w-full py-3.5 px-4 rounded-xl bg-brand-cyan text-brand-bg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-brand-cyan/25 hover:bg-brand-cyanHover active:scale-[0.98] transition-all duration-200" id="btn-download-pdf">
+<i class="ph-bold ph-file-pdf text-base"></i>
+        Download Forensic PDF Report
+      </button>
+<!-- 2. Analyze New Video -->
+<button class="w-full py-3.5 px-4 rounded-xl bg-brand-surfaceElevated border border-brand-borderLight text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:border-brand-cyan hover:text-brand-cyan active:scale-[0.98] transition-all duration-200" id="btn-analyze-new">
+<i class="ph ph-video-camera text-base"></i>
+        Analyze New Video
+      </button>
+<!-- 3. Return to Dashboard -->
+<button class="w-full py-3.5 px-4 rounded-xl bg-brand-surfaceDim border border-brand-border/60 text-brand-textSecondary font-medium text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:text-white hover:border-brand-border active:scale-[0.98] transition-all duration-200" id="btn-return-dashboard">
+<i class="ph ph-squares-four text-base"></i>
+        Return to Dashboard
+      </button>
+</section>
+<!-- Footer Security Provenance Footnote -->
+<div class="mt-6 text-center">
+<p class="text-[10px] font-mono text-brand-textMuted uppercase tracking-wider">
+        SHA-256: 7f83b165c290eb415a781a17950c41 • ENCRYPTED SESSION
+      </p>
+</div>
+</div>
+<!-- Interactive JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Playback simulation controls
+      let isPlaying = false;
+      const playBtn = document.getElementById('btn-video-play');
+      const playIcon = document.getElementById('play-icon');
+      const miniPlayBtn = document.getElementById('btn-play-toggle-mini');
+      const miniPlayIcon = document.getElementById('mini-play-icon');
+      const timeCurrent = document.getElementById('time-current');
+      const timelineFill = document.getElementById('timeline-fill');
+      const timelineThumb = document.getElementById('timeline-thumb');
+      const timelineContainer = document.getElementById('timeline-container');
+
+      let currentSeconds = 8.4;
+      const totalSeconds = 18.0;
+      let intervalId = null;
+
+      function updateUI() {
+        const progressPct = (currentSeconds / totalSeconds) * 100;
+        timelineFill.style.width = `${progressPct}%`;
+        timelineThumb.style.left = `${progressPct}%`;
+        
+        const secStr = Math.floor(currentSeconds).toString().padStart(2, '0');
+        const msStr = Math.floor((currentSeconds % 1) * 100).toString().padStart(2, '0');
+        timeCurrent.textContent = `00:${secStr}.${msStr}`;
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          playIcon.classList.replace('ph-play', 'ph-pause');
+          miniPlayIcon.classList.replace('ph-play', 'ph-pause');
+          miniPlayBtn.innerHTML = '<i class="ph-fill ph-pause text-xs"></i> Pause';
+          
+          intervalId = setInterval(() => {
+            currentSeconds += 0.2;
+            if (currentSeconds >= totalSeconds) {
+              currentSeconds = 0;
+            }
+            updateUI();
+          }, 200);
+        } else {
+          playIcon.classList.replace('ph-pause', 'ph-play');
+          miniPlayIcon.classList.replace('ph-pause', 'ph-play');
+          miniPlayBtn.innerHTML = '<i class="ph-fill ph-play text-xs"></i> Play';
+          clearInterval(intervalId);
+        }
+      }
+
+      playBtn.addEventListener('click', togglePlay);
+      miniPlayBtn.addEventListener('click', togglePlay);
+
+      // Step Controls
+      document.getElementById('btn-step-back').addEventListener('click', () => {
+        currentSeconds = Math.max(0, currentSeconds - 1.0);
+        updateUI();
+      });
+
+      document.getElementById('btn-step-fwd').addEventListener('click', () => {
+        currentSeconds = Math.min(totalSeconds, currentSeconds + 1.0);
+        updateUI();
+      });
+
+      // Interactive scrubber click
+      timelineContainer.addEventListener('click', (e) => {
+        const rect = timelineContainer.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const width = rect.width;
+        const fraction = Math.max(0, Math.min(1, clickX / width));
+        currentSeconds = fraction * totalSeconds;
+        updateUI();
+      });
+
+      // Simple notification toast for actions
+      function showToast(msg) {
+        const existing = document.getElementById('forensic-toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'forensic-toast';
+        toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 bg-brand-surfaceElevated border border-brand-cyan text-white text-xs font-mono px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 z-50 animate-bounce';
+        toast.innerHTML = `<i class="ph ph-check-circle text-brand-cyan text-sm"></i> ${msg}`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.remove();
+        }, 2200);
+      }
+
+      // Button Event Listeners
+      document.getElementById('btn-download-pdf').addEventListener('click', () => {
+        showToast('Generating Encrypted Forensic PDF...');
+      });
+
+      document.getElementById('btn-analyze-new').addEventListener('click', () => {
+        showToast('Redirecting to Video Upload Workspace...');
+      });
+
+      document.getElementById('btn-return-dashboard').addEventListener('click', () => {
+        showToast('Returning to True AI Scan Dashboard...');
+      });
+
+      document.getElementById('btn-back').addEventListener('click', () => {
+        showToast('Navigating back...');
+      });
+
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        showToast('Diagnostic settings opened');
+      });
+
+      document.getElementById('btn-profile').addEventListener('click', () => {
+        showToast('Investigator: Agent TS-09 Active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>True Scan AI - Splash Screen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="m-0 p-0">
+  <div class="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-[#FF8A00] px-6 py-12">
+    <!-- Decorative circles -->
+    <div class="absolute -top-24 -left-24 h-64 w-64 rounded-full bg-white/10"></div>
+    <div class="absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-white/10"></div>
+
+    <!-- Top spacer -->
+    <div></div>
+
+    <!-- Logo block -->
+    <div class="z-10 flex flex-col items-center">
+      <div class="flex h-56 w-56 animate-pulse items-center justify-center rounded-[2.5rem] bg-white shadow-2xl sm:h-64 sm:w-64">
+        <img src="../../public/logo.jpeg" alt="True Scan AI" class="h-44 w-44 object-contain sm:h-52 sm:w-52" />
+      </div>
+      <p class="mt-8 text-center text-sm font-medium tracking-widest text-white/90">
+        SCAN SMARTER. TRUST FASTER.
+      </p>
+    </div>
+
+    <!-- Bottom actions -->
+    <div class="z-10 flex w-full max-w-sm flex-col items-center gap-4">
+      <a href="login.html"
+         class="w-full rounded-full bg-white py-3.5 text-center text-base font-bold text-[#FF8A00] shadow-lg transition hover:scale-[1.02] hover:bg-orange-50 active:scale-95">
+        Get Started
+      </a>
+      <a href="signup.html"
+         class="text-sm font-semibold text-white underline-offset-4 hover:underline">
+        Create an account
+      </a>
+
+      <!-- Loading dots -->
+      <div class="mt-2 flex gap-2">
+        <span class="h-2 w-2 animate-bounce rounded-full bg-white [animation-delay:-0.3s]"></span>
+        <span class="h-2 w-2 animate-bounce rounded-full bg-white [animation-delay:-0.15s]"></span>
+        <span class="h-2 w-2 animate-bounce rounded-full bg-white"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Auto-navigate to Login after 3 seconds
+    setTimeout(function () { window.location.href = "login.html"; }, 3000);
+  </script>
+</body>
+</html>

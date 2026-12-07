@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a1322"/>
+<title>TRUE AI SCAN - Authentication</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+ darkMode: "class",
+ theme: {
+  extend: {
+   colors: {
+    surface:"#0a1322",
+    primary:"#51d7f4",
+    secondary:"#4edea3",
+    "primary-container":"#20b8d5",
+    "surface-container":"#17202f",
+    "surface-container-low":"#131c2b",
+    "surface-container-lowest":"#050e1d",
+    "surface-container-high":"#212a3a",
+    "surface-container-highest":"#2c3545",
+    "on-surface":"#dae2f8",
+    "on-surface-variant":"#bcc9cd",
+    outline:"#869397"
+   },
+   fontFamily:{body:["Inter"]}
+  }
+ }
+};
+</script>
+
+<style>
+* { box-sizing:border-box; }
+
+html,body {
+ margin:0;
+ min-height:100%;
+ width:100%;
+ background:#0a1322;
+ font-family:Inter,sans-serif;
+}
+
+body {
+ color:#dae2f8;
+ overscroll-behavior:none;
+}
+
+button,input { font-family:inherit; }
+
+button { cursor:pointer; }
+
+input:focus { outline:none; }
+
+.pb-safe { padding-bottom:env(safe-area-inset-bottom,0px); }
+.pt-safe { padding-top:env(safe-area-inset-top,0px); }
+
+::-webkit-scrollbar { display:none; }
+
+.auth-input {
+ width:100%;
+ background:transparent;
+ border:0;
+ outline:none;
+ color:#dae2f8;
+ font-size:14px;
+ min-width:0;
+}
+
+.auth-input::placeholder { color:#869397; }
+
+.auth-field {
+ display:flex;
+ align-items:center;
+ background:#212a3a;
+ padding:12px;
+ border-radius:8px;
+ transition:background .2s;
+}
+
+.auth-field:focus-within { background:#2c3545; }
+
+.auth-tab {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ padding:12px 6px;
+ border-radius:9px;
+ font-weight:600;
+ font-size:13px;
+ transition:all .2s;
+}
+
+.auth-tab.active {
+ background:#51d7f4;
+ color:#003640;
+ box-shadow:0 2px 8px #0003;
+}
+
+.auth-tab:not(.active) {
+ color:#bcc9cd;
+}
+
+.auth-tab:not(.active):hover { color:white; }
+
+.primary-button {
+ background:#20b8d5;
+ color:#003640;
+ transition:all .2s;
+}
+
+.primary-button:hover {
+ background:#51d7f4;
+}
+
+#message {
+ display:none;
+ padding:10px;
+ border-radius:8px;
+ font-size:12px;
+ margin-top:4px;
+}
+
+#message.error {
+ display:block;
+ color:#ffb4ab;
+ background:#93000a22;
+}
+
+#message.success {
+ display:block;
+ color:#4edea3;
+ background:#4edea322;
+}
+
+@media(min-width:700px) {
+ main { max-width:520px; margin:auto; }
+}
+</style>
+</head>
+
+<body class="pt-safe pb-safe">
+
+<main class="relative min-h-screen w-full overflow-hidden px-6 pb-8 flex flex-col">
+
+<!-- Background effects -->
+<div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 w-96 h-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+
+<!-- Status header -->
+<div class="flex items-center justify-between py-3 mb-4 z-10">
+
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-full">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="text-xs text-secondary tracking-wider uppercase font-semibold">Engine Online</span>
+</div>
+
+<div class="flex items-center gap-1 bg-surface-container px-3 py-2 rounded-full text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-sm">verified_user</span>
+<span>v4.8.2-SEC</span>
+</div>
+
+</div>
+
+<!-- Logo -->
+<div class="relative flex flex-col items-center justify-center my-3 z-10">
+
+<div class="relative w-40 h-40 flex items-center justify-center">
+
+<svg class="absolute inset-0 w-full h-full animate-[spin_10s_linear_infinite]" viewBox="0 0 160 160">
+<defs>
+<linearGradient id="cyberRing" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#51d7f4" stop-opacity=".9"/>
+<stop offset="40%" stop-color="#4edea3" stop-opacity=".6"/>
+<stop offset="80%" stop-color="#20b8d5" stop-opacity=".1"/>
+<stop offset="100%" stop-color="#51d7f4" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<circle cx="80" cy="80" r="74" fill="none" stroke="url(#cyberRing)" stroke-dasharray="14 8" stroke-linecap="round" stroke-width="2.5"/>
+</svg>
+
+<div class="absolute inset-2 rounded-full bg-surface-container-lowest/80 shadow-[0_0_24px_rgba(81,215,244,0.25)]"></div>
+
+<div class="absolute top-1 left-1 w-2.5 h-2.5 border-t border-l border-primary/60"></div>
+<div class="absolute top-1 right-1 w-2.5 h-2.5 border-t border-r border-primary/60"></div>
+<div class="absolute bottom-1 left-1 w-2.5 h-2.5 border-b border-l border-primary/60"></div>
+<div class="absolute bottom-1 right-1 w-2.5 h-2.5 border-b border-r border-primary/60"></div>
+
+<div class="relative z-10 w-24 h-24 p-2 rounded-xl bg-surface-container-high flex items-center justify-center shadow-lg">
+<img
+alt="TRUE AI SCAN logo"
+class="w-full h-full object-contain filter drop-shadow-[0_0_12px_rgba(81,215,244,0.45)]"
+src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy1Moo8oV_am_IIIaecUsEAOPLWjwh72zo-rHOJazsf6XXd0QXn0_HR5R2mRRDKlyuoafOGRXhm-G2lbXPDUSP-I9JOCeB_o7oIiePMKeoeCeQoFGbgKp_DcQJXPUExqLFd_bY6VgraT-xvNpjQncANiAVtR3l4OWV-pOwsjFvS_hMsDQYT6bGZvjQFCTyxAfqBxeXfjv28J3AwVgcrhkVsmfH7mm9EgZRQ3h55hdFkpDOkPTiAoI08g"/>
+</div>
+
+<div class="absolute inset-x-4 top-1/2 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-75 animate-pulse"></div>
+
+</div>
+
+<div class="text-center mt-5">
+
+<div class="flex items-center justify-center gap-2 mb-1">
+<span class="text-2xl font-bold tracking-tight">TRUE AI SCAN</span>
+<span class="material-symbols-outlined text-primary text-xl">security</span>
+</div>
+
+<p class="text-sm text-on-surface-variant max-w-xs mx-auto">
+Detect What's Real. Identify What's AI.
+</p>
+
+</div>
+
+</div>
+
+<!-- Engine status -->
+<div class="w-full max-w-xs mx-auto mt-3 mb-5 bg-surface-container-low rounded-lg p-3 shadow-sm flex items-center gap-3 z-10">
+
+<div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+<circle cx="18" cy="18" r="14" fill="none" stroke="#212a3a" stroke-width="3"/>
+<circle cx="18" cy="18" r="14" fill="none" id="telemetryRing" stroke="#51d7f4" stroke-dasharray="88" stroke-dashoffset="18" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<span class="absolute text-xs text-primary font-bold" id="telemetryVal">98%</span>
+</div>
+
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex justify-between items-center">
+<span class="text-xs text-on-surface uppercase tracking-wider">Forensic Neural Core</span>
+<span class="text-xs text-secondary font-medium">Ready</span>
+</div>
+<p class="text-xs text-on-surface-variant truncate">Artifact models synchronized</p>
+</div>
+
+</div>
+
+<!-- Authentication -->
+<div class="w-full z-10 flex flex-col">
+
+<!-- Tabs -->
+<div class="grid grid-cols-2 p-1 bg-surface-container-lowest rounded-xl shadow-inner mb-4">
+
+<button class="auth-tab active" id="tabSignIn" type="button" onclick="switchAuthTab('signin')">
+<span class="material-symbols-outlined text-lg">lock</span>
+<span>Sign In</span>
+</button>
+
+<button class="auth-tab" id="tabRegister" type="button" onclick="switchAuthTab('register')">
+<span class="material-symbols-outlined text-lg">person_add</span>
+<span>Create Account</span>
+</button>
+
+</div>
+
+<!-- Form card -->
+<div class="bg-surface-container/90 rounded-xl p-4 shadow-xl backdrop-blur-xl flex flex-col gap-3">
+
+<div class="flex items-center justify-between pb-1">
+<span class="text-xs text-on-surface uppercase tracking-wider font-semibold" id="formHeader">SECURE AUTHENTICATION</span>
+
+<span class="text-xs text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">shield</span>
+<span>Secure Access</span>
+</span>
+</div>
+
+<!-- Full name: only registration -->
+<div class="flex flex-col gap-1" id="nameField" hidden>
+<label class="text-xs text-on-surface-variant" for="analystName">Full Name</label>
+<div class="auth-field">
+<span class="material-symbols-outlined text-outline mr-2">person</span>
+<input class="auth-input" id="analystName" placeholder="Enter your full name" type="text" autocomplete="name"/>
+</div>
+</div>
+
+<!-- Email -->
+<div class="flex flex-col gap-1">
+<label class="text-xs text-on-surface-variant" for="analystEmail">Email Address</label>
+<div class="auth-field">
+<span class="material-symbols-outlined text-outline mr-2">alternate_email</span>
+<input class="auth-input" id="analystEmail" placeholder="you@example.com" type="email" autocomplete="email"/>
+</div>
+</div>
+
+<!-- Password -->
+<div class="flex flex-col gap-1">
+
+<div class="flex justify-between items-center">
+<label class="text-xs text-on-surface-variant" for="analystKey">Password</label>
+<a class="text-xs text-primary hover:underline" href="#" id="forgotLink" onclick="showForgotMessage(event)">Forgot Password?</a>
+</div>
+
+<div class="auth-field">
+<span class="material-symbols-outlined text-outline mr-2">fingerprint</span>
+<input class="auth-input" id="analystKey" placeholder="Enter your password" type="password" autocomplete="current-password"/>
+<button class="text-outline hover:text-on-surface p-1" onclick="togglePasswordVisibility('analystKey','pwdIcon')" type="button">
+<span class="material-symbols-outlined text-xl" id="pwdIcon">visibility</span>
+</button>
+</div>
+
+</div>
+
+<!-- Confirm password -->
+<div class="flex flex-col gap-1" id="confirmField" hidden>
+<label class="text-xs text-on-surface-variant" for="confirmPassword">Confirm Password</label>
+<div class="auth-field">
+<span class="material-symbols-outlined text-outline mr-2">lock_reset</span>
+<input class="auth-input" id="confirmPassword" placeholder="Re-enter your password" type="password" autocomplete="new-password"/>
+<button class="text-outline hover:text-on-surface p-1" onclick="togglePasswordVisibility('confirmPassword','confirmIcon')" type="button">
+<span class="material-symbols-outlined text-xl" id="confirmIcon">visibility</span>
+</button>
+</div>
+</div>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<!-- Main button -->
+<button class="primary-button mt-1 w-full py-3 font-semibold rounded-lg shadow-md flex items-center justify-center gap-2" id="primaryAuthBtn" type="button" onclick="handleAuth()">
+<span class="material-symbols-outlined text-xl" id="authBtnIcon">login</span>
+<span id="authBtnLabel">Sign In</span>
+</button>
+
+<p class="text-center text-xs text-on-surface-variant" id="formFooter">
+New to TRUE AI SCAN?
+<button type="button" class="text-primary font-semibold" onclick="switchAuthTab('register')">Create an account</button>
+</p>
+
+</div>
+
+</div>
+
+<!-- Security footer -->
+<div class="flex items-center justify-center gap-2 mt-6 text-center">
+<span class="material-symbols-outlined text-secondary text-lg">lock</span>
+<span class="text-xs text-on-surface-variant font-medium tracking-wide">
+Secure Account Access
+</span>
+</div>
+
+</main>
+
+<script>
+
+// Authentication tab state
+let currentAuthMode = "signin";
+
+function switchAuthTab(mode) {
+
+ currentAuthMode = mode;
+
+ const signInTab = document.getElementById("tabSignIn");
+ const registerTab = document.getElementById("tabRegister");
+
+ const nameField = document.getElementById("nameField");
+ const confirmField = document.getElementById("confirmField");
+
+ const formHeader = document.getElementById("formHeader");
+ const buttonLabel = document.getElementById("authBtnLabel");
+ const buttonIcon = document.getElementById("authBtnIcon");
+ const footer = document.getElementById("formFooter");
+ const forgotLink = document.getElementById("forgotLink");
+
+ const password = document.getElementById("analystKey");
+ const confirmPassword = document.getElementById("confirmPassword");
+
+ document.getElementById("message").className = "";
+ document.getElementById("message").textContent = "";
+
+ signInTab.classList.toggle("active",mode === "signin");
+ registerTab.classList.toggle("active",mode === "register");
+
+ const isRegister = mode === "register";
+
+ nameField.hidden = !isRegister;
+ confirmField.hidden = !isRegister;
+ forgotLink.style.display = isRegister ? "none" : "inline";
+
+ password.autocomplete = isRegister ? "new-password" : "current-password";
+
+ formHeader.textContent = isRegister
+  ? "CREATE YOUR ACCOUNT"
+  : "SECURE AUTHENTICATION";
+
+ buttonLabel.textContent = isRegister
+  ? "Create Account"
+  : "Sign In";
+
+ buttonIcon.textContent = isRegister
+  ? "person_add"
+  : "login";
+
+ footer.innerHTML = isRegister
+  ? 'Already have an account? <button type="button" class="text-primary font-semibold" onclick="switchAuthTab(\'signin\')">Sign In</button>'
+  : 'New to TRUE AI SCAN? <button type="button" class="text-primary font-semibold" onclick="switchAuthTab(\'register\')">Create an account</button>';
+
+ if (!isRegister) confirmPassword.value = "";
+
+}
+
+// Password visibility
+function togglePasswordVisibility(inputId,iconId) {
+
+ const input = document.getElementById(inputId);
+ const icon = document.getElementById(iconId);
+
+ if(input.type === "password") {
+  input.type = "text";
+  icon.textContent = "visibility_off";
+ } else {
+  input.type = "password";
+  icon.textContent = "visibility";
+ }
+
+}
+
+// Display feedback
+function showMessage(message,type) {
+
+ const element = document.getElementById("message");
+
+ element.textContent = message;
+ element.className = type;
+
+}
+
+// Forgot password placeholder
+function showForgotMessage(event) {
+ event.preventDefault();
+ showMessage("Password recovery will be available after authentication setup.","error");
+}
+
+// Form validation and React integration event
+function handleAuth() {
+
+ const name = document.getElementById("analystName").value.trim();
+ const email = document.getElementById("analystEmail").value.trim();
+ const password = document.getElementById("analystKey").value;
+ const confirmPassword = document.getElementById("confirmPassword").value;
+
+ if(currentAuthMode === "register") {
+
+  if(!name || !email || !password || !confirmPassword) {
+   showMessage("Please complete all required fields.","error");
+   return;
+  }
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+   showMessage("Please enter a valid email address.","error");
+   return;
+  }
+
+  if(password.length < 8) {
+   showMessage("Password must contain at least 8 characters.","error");
+   return;
+  }
+
+  if(password !== confirmPassword) {
+   showMessage("Passwords do not match.","error");
+   return;
+  }
+
+ } else {
+
+  if(!email || !password) {
+   showMessage("Please enter your email and password.","error");
+   return;
+  }
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+   showMessage("Please enter a valid email address.","error");
+   return;
+  }
+
+ }
+
+ // Send validated form data to React.
+ // React will handle the actual authentication.
+ window.parent.postMessage({
+  type:"TRUE_AI_SCAN_AUTH",
+  mode:currentAuthMode,
+  name:name,
+  email:email,
+  password:password
+ },"*");
+
+}
+
+// Animated telemetry display
+(function initTelemetry() {
+
+ const valElem = document.getElementById("telemetryVal");
+ const ringElem = document.getElementById("telemetryRing");
+
+ if(!valElem || !ringElem) return;
+
+ let current = 98;
+
+ setInterval(() => {
+
+  const variance = Math.floor(Math.random()*5)-2;
+
+  current = Math.min(100,Math.max(94,current+variance));
+
+  valElem.textContent = current+"%";
+
+  const offset = 88-(88*(current/100));
+
+  ringElem.style.strokeDashoffset = offset.toString();
+
+ },2800);
+
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRUE AI SCAN — AI Forensic Intelligence Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for interactive demonstration analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#071426',
+              surface: '#0d1d33',
+              card: 'rgba(15, 29, 49, 0.75)',
+              border: 'rgba(81, 215, 244, 0.15)',
+              cyan: '#51D7F4',
+              emerald: '#4EDEA3',
+              purple: '#A78BFA',
+              blue: '#3B82F6',
+              amber: '#F59E0B',
+              coral: '#F87171'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 25px -5px rgba(81, 215, 244, 0.3)',
+            'glow-emerald': '0 0 25px -5px rgba(78, 222, 163, 0.3)',
+            'glow-purple': '0 0 25px -5px rgba(167, 139, 250, 0.3)',
+            'glow-blue': '0 0 25px -5px rgba(59, 130, 246, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #071426;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    
+    /* Cyber grid overlay background */
+    .cyber-grid {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(81, 215, 244, 0.08) 0%, transparent 60%),
+        linear-gradient(rgba(81, 215, 244, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(81, 215, 244, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Glassmorphism styling */
+    .glass-card {
+      background: rgba(13, 29, 51, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(81, 215, 244, 0.12);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(81, 215, 244, 0.35);
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #071426;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b2d47;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #51D7F4;
+    }
+
+    /* Pulse radar effect */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .radar-pulse {
+      animation: pulse-ring 2.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="cyber-grid min-h-screen flex text-slate-200 antialiased selection:bg-cyan-500/20 selection:text-cyan-300">
+
+  <!-- ===============================
+       MOBILE BACKDROP FOR SIDEBAR
+       =============================== -->
+  <div id="mobileBackdrop" class="fixed inset-0 bg-black/70 z-40 lg:hidden hidden backdrop-blur-sm transition-opacity" onclick="toggleSidebar()"></div>
+
+  <!-- ===============================
+       LEFT SIDEBAR NAVIGATION
+       =============================== -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0a182d]/95 lg:bg-[#071426]/90 border-r border-[#51D7F4]/15 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out backdrop-blur-xl">
+    
+    <!-- Branding & Logo -->
+    <div>
+      <div class="px-6 py-5 border-b border-[#51D7F4]/10 flex items-center justify-between">
+        <a href="#dashboard" class="flex items-center space-x-3 group">
+          <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 via-cyan-400/10 to-transparent p-0.5 border border-cyan-400/30 flex items-center justify-center shadow-glow-cyan">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-brand-cyan"></i>
+            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#071426] radar-pulse"></span>
+          </div>
+          <div>
+            <div class="flex items-center space-x-1.5">
+              <span class="font-extrabold text-base tracking-wider text-white">TRUE AI</span>
+              <span class="text-xs px-1.5 py-0.5 rounded font-mono font-bold bg-cyan-500/20 text-brand-cyan border border-cyan-500/30">SCAN</span>
+            </div>
+            <p class="text-[10px] font-mono text-slate-400 tracking-wider">LAB TELEMETRY v2.4</p>
+          </div>
+        </a>
+        <button onclick="toggleSidebar()" class="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/50">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <div class="px-3 py-6 space-y-1">
+        <div class="px-3 pb-2 text-[11px] font-mono tracking-wider text-slate-400 uppercase font-semibold">Core Forensics</div>
+        
+        <!-- Dashboard (Active) -->
+        <a href="#dashboard" id="nav-dashboard" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-cyan-500/10 text-brand-cyan border border-cyan-500/30 shadow-glow-cyan transition-all group">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-cyan group-hover:scale-110 transition-transform"></i>
+          <span>Dashboard</span>
+          <span class="ml-auto w-1.5 h-1.5 rounded-full bg-brand-cyan shadow-[0_0_8px_#51D7F4]"></span>
+        </a>
+
+        <!-- Image Detection -->
+        <a href="#image-workspace" id="nav-image" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-brand-cyan hover:bg-[#0f233f] border border-transparent hover:border-cyan-500/20 transition-all group">
+          <i data-lucide="image" class="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform"></i>
+          <span>Image Detection</span>
+          <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-cyan-300 border border-slate-700">STUDIO</span>
+        </a>
+
+        <!-- Audio Detection -->
+        <a href="#audio-workspace" id="nav-audio" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-brand-emerald hover:bg-[#0f233f] border border-transparent hover:border-emerald-500/20 transition-all group">
+          <i data-lucide="waveform" class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"></i>
+          <span>Audio Detection</span>
+          <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-emerald-300 border border-slate-700">VOICE</span>
+        </a>
+
+        <!-- Text Detection -->
+        <a href="#text-workspace" id="nav-text" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-brand-purple hover:bg-[#0f233f] border border-transparent hover:border-purple-500/20 transition-all group">
+          <i data-lucide="file-text" class="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform"></i>
+          <span>Text Detection</span>
+          <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-purple-300 border border-slate-700">NLP</span>
+        </a>
+
+        <!-- Video Detection -->
+        <a href="#video-workspace" id="nav-video" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-brand-blue hover:bg-[#0f233f] border border-transparent hover:border-blue-500/20 transition-all group">
+          <i data-lucide="film" class="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform"></i>
+          <span>Video Detection</span>
+          <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-blue-300 border border-slate-700">SYNC</span>
+        </a>
+
+        <div class="pt-5 px-3 pb-2 text-[11px] font-mono tracking-wider text-slate-400 uppercase font-semibold">Intelligence & Logs</div>
+
+        <!-- Scan History -->
+        <a href="#history" id="nav-history" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-brand-cyan hover:bg-[#0f233f] border border-transparent hover:border-cyan-500/20 transition-all group">
+          <i data-lucide="history" class="w-4 h-4 text-slate-400 group-hover:text-cyan-400 group-hover:scale-110 transition-transform"></i>
+          <span>Scan History</span>
+          <span class="ml-auto text-xs px-2 py-0.5 rounded-full bg-cyan-900/40 text-cyan-300 border border-cyan-500/30">14.8k</span>
+        </a>
+
+        <!-- Account Settings -->
+        <a href="#account" id="nav-account" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-[#0f233f] border border-transparent hover:border-slate-700 transition-all group">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-400 group-hover:text-slate-200 group-hover:scale-110 transition-transform"></i>
+          <span>Account Settings</span>
+        </a>
+
+        <!-- Help & Support -->
+        <a href="#support" id="nav-support" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-[#0f233f] border border-transparent hover:border-slate-700 transition-all group">
+          <i data-lucide="help-circle" class="w-4 h-4 text-slate-400 group-hover:text-slate-200 group-hover:scale-110 transition-transform"></i>
+          <span>Help & Support</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Sidebar Bottom: Status Card & Sign Out -->
+    <div class="p-4 border-t border-[#51D7F4]/10 space-y-3">
+      <!-- Engine Node Status Card -->
+      <div class="p-3 rounded-lg bg-[#0c1b30] border border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono text-slate-400">ENGINE STATUS</span>
+          <span class="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 radar-pulse"></span> ONLINE
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-300 flex justify-between">
+          <span>Cluster Node</span>
+          <span class="font-mono text-cyan-300">US-EAST (v2.4)</span>
+        </div>
+      </div>
+
+      <!-- Sign Out -->
+      <a href="#auth" id="nav-signout" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-coral-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all group">
+        <i data-lucide="log-out" class="w-4 h-4 text-coral-400 group-hover:translate-x-0.5 transition-transform"></i>
+        <span>Sign Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===============================
+       MAIN CONTENT WRAPPER
+       =============================== -->
+  <div class="lg:pl-64 flex-1 flex flex-col min-w-0">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#071426]/85 backdrop-blur-md border-b border-[#51D7F4]/12 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      
+      <!-- Left side: Mobile menu toggle + Welcome text -->
+      <div class="flex items-center space-x-4">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-300 hover:text-white rounded-lg bg-slate-800/60 border border-slate-700">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Welcome Back, Lead Analyst!</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-cyan-500/10 text-brand-cyan border border-cyan-500/30">LEVEL 4 CLEARANCE</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Your AI Forensic Intelligence Center • Multimodal Telemetry</p>
+        </div>
+      </div>
+
+      <!-- Right side: Search + Notifications + Profile -->
+      <div class="flex items-center space-x-3 sm:space-x-5">
+        
+        <!-- Global Search Bar -->
+        <div class="relative hidden md:block w-64 lg:w-72">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input 
+            type="text" 
+            placeholder="Search hash, asset ID, or metadata..." 
+            class="w-full bg-[#0c1a2e] border border-slate-700/80 rounded-lg pl-9 pr-8 py-1.5 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-all font-mono"
+          />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400 px-1 py-0.5 rounded bg-slate-800 border border-slate-700">⌘K</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button id="notificationBtn" onclick="toggleNotifications()" class="relative p-2 rounded-lg bg-[#0c1a2e] border border-slate-700/80 text-slate-300 hover:text-brand-cyan hover:border-cyan-500/40 transition-colors">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-[#071426]"></span>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 bg-[#0d1d33] border border-cyan-500/30 rounded-xl shadow-2xl p-3 z-50">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+              <span class="text-xs font-semibold text-white font-mono">FORENSIC ALERTS</span>
+              <span class="text-[10px] text-cyan-400 hover:underline cursor-pointer">Mark read</span>
+            </div>
+            <div class="py-2 space-y-2 text-xs">
+              <div class="p-2 rounded bg-slate-800/40 border-l-2 border-red-400">
+                <p class="font-medium text-slate-200">Critical Video Anomaly Detected</p>
+                <p class="text-[10px] text-slate-400 font-mono">exec_speech_raw.mp4 • 98.4% synth</p>
+              </div>
+              <div class="p-2 rounded bg-slate-800/40 border-l-2 border-cyan-400">
+                <p class="font-medium text-slate-200">Image Batch Scan Finished</p>
+                <p class="text-[10px] text-slate-400 font-mono">14 assets verified • C2PA signed</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Profile Dropdown Component -->
+        <div class="relative">
+          <button id="profileDropdownBtn" onclick="toggleProfileDropdown()" class="flex items-center space-x-3 p-1.5 pr-2.5 rounded-lg bg-[#0c1a2e] border border-slate-700/80 hover:border-cyan-500/40 transition-all">
+            <div class="w-7 h-7 rounded-md bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center font-bold text-xs text-[#071426] shadow-sm">
+              TS
+            </div>
+            <div class="hidden sm:block text-left">
+              <div class="text-xs font-semibold text-white flex items-center gap-1">
+                Dr. A. Vance
+                <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+              </div>
+              <div class="text-[10px] text-cyan-400 font-mono">Senior Forensic Lead</div>
+            </div>
+          </button>
+
+          <!-- Profile Menu -->
+          <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-[#0d1d33] border border-cyan-500/30 rounded-xl shadow-2xl py-1 z-50 text-xs">
+            <div class="px-3 py-2 border-b border-slate-800">
+              <p class="font-semibold text-white">Signed in as</p>
+              <p class="text-[11px] font-mono text-cyan-300 truncate">vance@trueaiscan.lab</p>
+            </div>
+            <a href="#account" class="flex items-center px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/50">
+              <i data-lucide="user" class="w-3.5 h-3.5 mr-2 text-slate-400"></i> Profile Details
+            </a>
+            <a href="#api" class="flex items-center px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/50">
+              <i data-lucide="key" class="w-3.5 h-3.5 mr-2 text-slate-400"></i> API Cryptographic Keys
+            </a>
+            <div class="border-t border-slate-800 my-1"></div>
+            <a href="#auth" class="flex items-center px-3 py-2 text-red-400 hover:bg-red-500/10">
+              <i data-lucide="log-out" class="w-3.5 h-3.5 mr-2 text-red-400"></i> Sign Out
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Scrollable Dashboard Content -->
+    <main class="flex-1 p-4 sm:p-8 space-y-8 max-w-[1600px] w-full mx-auto">
+      
+      <!-- ==============================================
+           SECTION 4: DASHBOARD OVERVIEW SUMMARY CARDS
+           ============================================== -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-mono uppercase tracking-wider text-cyan-400 font-semibold flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4"></i> Real-time Telemetry Overview
+            </h2>
+            <p class="text-xs text-slate-400">Demonstration statistics across all deployed verification pipelines</p>
+          </div>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800/70 text-slate-400 border border-slate-700/60 hidden sm:inline-block">DEMO DATA • AUTO-SYNC 10s</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Card 1: Total Scans -->
+          <div class="glass-card rounded-xl p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-500/10 rounded-full blur-xl group-hover:bg-blue-500/20 transition-all"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Scans</span>
+              <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <i data-lucide="scan" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono">14,892</div>
+              <div class="flex items-center text-xs font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> +8.4%
+              </div>
+            </div>
+            <div class="mt-3 flex items-center text-[11px] text-slate-400">
+              <span class="text-slate-300 font-medium">1,420 files</span>&nbsp;processed in last 24h
+            </div>
+          </div>
+
+          <!-- Card 2: Authentic Content -->
+          <div class="glass-card rounded-xl p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Authentic Content</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-brand-emerald">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono">10,648</div>
+              <div class="text-xs font-mono font-medium text-brand-emerald">71.5%</div>
+            </div>
+            <!-- Progress bar -->
+            <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full" style="width: 71.5%"></div>
+            </div>
+          </div>
+
+          <!-- Card 3: AI-Generated Content -->
+          <div class="glass-card rounded-xl p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-cyan-500/10 rounded-full blur-xl group-hover:bg-cyan-500/20 transition-all"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">AI-Generated Content</span>
+              <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-brand-cyan">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono">4,120</div>
+              <div class="text-xs font-mono font-medium text-brand-cyan">27.6%</div>
+            </div>
+            <!-- Progress bar -->
+            <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-1.5 rounded-full" style="width: 27.6%"></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Pending Reviews -->
+          <div class="glass-card rounded-xl p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pending Reviews</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono">124</div>
+              <div class="text-xs font-mono font-medium text-amber-400">0.9%</div>
+            </div>
+            <!-- Progress bar -->
+            <div class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-amber-500 to-orange-400 h-1.5 rounded-full" style="width: 14%"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           SECTION 5: FOUR MAIN DETECTION MODULES (THE VISUAL CENTERPIECE)
+           ========================================================================= -->
+      <section>
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan shadow-glow-cyan"></span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Main Forensic Detection Engines</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Select a specialized neural pipeline to launch deep forensic inspection workspaces</p>
+          </div>
+          <span class="hidden md:inline-flex items-center space-x-1.5 text-xs font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/30 px-3 py-1 rounded-full">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-cyan"></i>
+            <span>4 ENGINES ACTIVE</span>
+          </span>
+        </div>
+
+        <!-- 2x2 Grid of High-Fidelity Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- ==============================
+               CARD 1: IMAGE FORENSICS (CYAN)
+               ============================== -->
+          <div class="glass-card rounded-2xl p-6 sm:p-7 relative overflow-hidden group hover:shadow-glow-cyan border-[#51D7F4]/20 hover:border-[#51D7F4]/60 transition-all duration-300">
+            <!-- Ambient Glow Backdrop -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-all"></div>
+            
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-6">
+              <div>
+                <!-- Top Row: Icon + Badge -->
+                <div class="flex items-start justify-between">
+                  <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-brand-cyan shadow-glow-cyan group-hover:scale-105 transition-transform">
+                    <i data-lucide="scan-face" class="w-7 h-7"></i>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium tracking-wide bg-cyan-500/15 text-brand-cyan border border-cyan-500/30">
+                    CLIP-L/14 • ELA HEATMAP
+                  </span>
+                </div>
+
+                <!-- Title & Description -->
+                <div class="mt-5">
+                  <h3 class="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors flex items-center gap-2">
+                    Image Forensics
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                    Analyze images to inspect potential AI-generated content, GAN/diffusion artifacts, and subtle digital manipulation.
+                  </p>
+                </div>
+
+                <!-- 3 Feature Highlights -->
+                <div class="mt-5 space-y-2">
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-cyan-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-cyan mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Deepfake Image Detection</span>
+                    <span class="ml-auto text-[10px] font-mono text-cyan-400">Diffusion Latents</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-cyan-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-cyan mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Pixel-Level Analysis</span>
+                    <span class="ml-auto text-[10px] font-mono text-cyan-400">Fourier (FFT)</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-cyan-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-cyan mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Metadata Inspection</span>
+                    <span class="ml-auto text-[10px] font-mono text-cyan-400">C2PA / EXIF Hash</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <a href="#image-workspace" id="btn-start-image" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-[#071426] font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-glow-cyan transition-all transform active:scale-[0.98]">
+                <span>START IMAGE ANALYSIS</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- ===============================
+               CARD 2: AUDIO FORENSICS (EMERALD)
+               =============================== -->
+          <div class="glass-card rounded-2xl p-6 sm:p-7 relative overflow-hidden group hover:shadow-glow-emerald border-emerald-500/20 hover:border-emerald-500/60 transition-all duration-300">
+            <!-- Ambient Glow Backdrop -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/20 transition-all"></div>
+            
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-6">
+              <div>
+                <!-- Top Row: Icon + Badge -->
+                <div class="flex items-start justify-between">
+                  <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-brand-emerald shadow-glow-emerald group-hover:scale-105 transition-transform">
+                    <i data-lucide="mic" class="w-7 h-7"></i>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium tracking-wide bg-emerald-500/15 text-brand-emerald border border-emerald-500/30">
+                    VOCODER • 48kHz SPECTRAL
+                  </span>
+                </div>
+
+                <!-- Title & Description -->
+                <div class="mt-5">
+                  <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors flex items-center gap-2">
+                    Audio Forensics
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                    Examine audio recordings for possible synthetic voice characteristics, cloned acoustics, and AI-generated speech patterns.
+                  </p>
+                </div>
+
+                <!-- 3 Feature Highlights -->
+                <div class="mt-5 space-y-2">
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-emerald-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-emerald mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Synthetic Voice Detection</span>
+                    <span class="ml-auto text-[10px] font-mono text-emerald-400">ElevenLabs/VITS</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-emerald-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-emerald mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Voice Pattern Analysis</span>
+                    <span class="ml-auto text-[10px] font-mono text-emerald-400">Pitch Quantization</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-emerald-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-emerald mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Audio Artifact Inspection</span>
+                    <span class="ml-auto text-[10px] font-mono text-emerald-400">16.4kHz Cutoff</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <a href="#audio-workspace" id="btn-start-audio" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-[#071426] font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-glow-emerald transition-all transform active:scale-[0.98]">
+                <span>START AUDIO ANALYSIS</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- =============================
+               CARD 3: TEXT FORENSICS (PURPLE)
+               ============================= -->
+          <div class="glass-card rounded-2xl p-6 sm:p-7 relative overflow-hidden group hover:shadow-glow-purple border-purple-500/20 hover:border-purple-500/60 transition-all duration-300">
+            <!-- Ambient Glow Backdrop -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-purple-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-purple-500/20 transition-all"></div>
+            
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-6">
+              <div>
+                <!-- Top Row: Icon + Badge -->
+                <div class="flex items-start justify-between">
+                  <div class="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-400/40 flex items-center justify-center text-brand-purple shadow-glow-purple group-hover:scale-105 transition-transform">
+                    <i data-lucide="file-code" class="w-7 h-7"></i>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium tracking-wide bg-purple-500/15 text-brand-purple border border-purple-500/30">
+                    PERPLEXITY • ENTROPY MAP
+                  </span>
+                </div>
+
+                <!-- Title & Description -->
+                <div class="mt-5">
+                  <h3 class="text-xl font-bold text-white group-hover:text-purple-300 transition-colors flex items-center gap-2">
+                    Text Forensics
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                    Analyze written documents and prompts for statistical token distributions that may be associated with LLM generation.
+                  </p>
+                </div>
+
+                <!-- 3 Feature Highlights -->
+                <div class="mt-5 space-y-2">
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-purple-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-purple mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Writing Pattern Analysis</span>
+                    <span class="ml-auto text-[10px] font-mono text-purple-400">Burstiness Deviation</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-purple-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-purple mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Linguistic Inspection</span>
+                    <span class="ml-auto text-[10px] font-mono text-purple-400">Token Predictability</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-purple-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-purple mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Text Consistency Analysis</span>
+                    <span class="ml-auto text-[10px] font-mono text-purple-400">Sentence Depth</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <a href="#text-workspace" id="btn-start-text" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-glow-purple transition-all transform active:scale-[0.98]">
+                <span>START TEXT ANALYSIS</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- ============================
+               CARD 4: VIDEO FORENSICS (BLUE)
+               ============================ -->
+          <div class="glass-card rounded-2xl p-6 sm:p-7 relative overflow-hidden group hover:shadow-glow-blue border-blue-500/20 hover:border-blue-500/60 transition-all duration-300">
+            <!-- Ambient Glow Backdrop -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-blue-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-blue-500/20 transition-all"></div>
+            
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-6">
+              <div>
+                <!-- Top Row: Icon + Badge -->
+                <div class="flex items-start justify-between">
+                  <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/40 flex items-center justify-center text-brand-blue shadow-glow-blue group-hover:scale-105 transition-transform">
+                    <i data-lucide="video" class="w-7 h-7"></i>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium tracking-wide bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                    OPTICAL FLOW • VISUAL LIP SYNC
+                  </span>
+                </div>
+
+                <!-- Title & Description -->
+                <div class="mt-5">
+                  <h3 class="text-xl font-bold text-white group-hover:text-blue-300 transition-colors flex items-center gap-2">
+                    Video Forensics
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                    Inspect high-resolution video streams for synthetic facial reenactment, temporal warping, and audio-visual viseme desync.
+                  </p>
+                </div>
+
+                <!-- 3 Feature Highlights -->
+                <div class="mt-5 space-y-2">
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-blue-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-blue mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Deepfake Video Detection</span>
+                    <span class="ml-auto text-[10px] font-mono text-blue-400">Latent Boundaries</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-blue-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-blue mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Frame-by-Frame Inspection</span>
+                    <span class="ml-auto text-[10px] font-mono text-blue-400">Keyframe Strip</span>
+                  </div>
+                  <div class="flex items-center text-xs text-slate-300 bg-[#081b33]/60 px-3 py-2 rounded-lg border border-blue-500/10">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-blue mr-2.5 flex-shrink-0"></i>
+                    <span class="font-medium text-slate-200">Audio-Visual Analysis</span>
+                    <span class="ml-auto text-[10px] font-mono text-blue-400">Phoneme Slip</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <a href="#video-workspace" id="btn-start-video" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-400 hover:to-cyan-400 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-glow-blue transition-all transform active:scale-[0.98]">
+                <span>START VIDEO ANALYSIS</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           SECTION 7: ANALYTICS SECTION
+           ============================================== -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-mono uppercase tracking-wider text-cyan-400 font-semibold flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Telemetry & Modality Analytics
+            </h2>
+            <p class="text-xs text-slate-400">Aggregated verification throughput and neural classification distribution</p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">DEMO ANALYTICS</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Scan Activity Line Chart (2 Columns wide on LG) -->
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-800 gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Scan Activity & Threat Volume</h3>
+                <p class="text-xs text-slate-400">7-day scan velocity comparing synthetic matches vs authentic files</p>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center text-[11px] font-mono text-cyan-400">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400 mr-1.5"></span> Total Scans
+                </span>
+                <span class="inline-flex items-center text-[11px] font-mono text-coral-400">
+                  <span class="w-2 h-2 rounded-full bg-red-400 mr-1.5"></span> AI Flagged
+                </span>
+              </div>
+            </div>
+
+            <!-- Canvas for Chart.js -->
+            <div class="relative h-64 w-full mt-4">
+              <canvas id="scanActivityChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Classification Doughnut Chart + Breakdown (1 Column on LG) -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="pb-3 border-b border-slate-800">
+                <h3 class="text-sm font-bold text-white">Classification Ratio</h3>
+                <p class="text-xs text-slate-400">Forensic determination breakdown</p>
+              </div>
+
+              <!-- Doughnut Canvas -->
+              <div class="relative h-44 w-full my-3 flex items-center justify-center">
+                <canvas id="classificationDoughnutChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span class="text-xl font-bold font-mono text-white">14.8k</span>
+                  <span class="text-[10px] font-mono text-slate-400">VERIFIED</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modality Breakdown Bars -->
+            <div class="space-y-2 pt-2 border-t border-slate-800/80 text-xs font-mono">
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="image" class="w-3.5 h-3.5 text-cyan-400"></i> Images</span>
+                <span class="text-cyan-400 font-bold">5,820 (39%)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="film" class="w-3.5 h-3.5 text-blue-400"></i> Videos</span>
+                <span class="text-blue-400 font-bold">4,110 (28%)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="waveform" class="w-3.5 h-3.5 text-emerald-400"></i> Audio</span>
+                <span class="text-emerald-400 font-bold">2,940 (20%)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5 text-purple-400"></i> Text Docs</span>
+                <span class="text-purple-400 font-bold">2,022 (13%)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           SECTION 6: RECENT ACTIVITY / SCANS TABLE
+           ============================================== -->
+      <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-mono uppercase tracking-wider text-cyan-400 font-semibold flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4"></i> Recent Cryptographic Scans
+            </h2>
+            <p class="text-xs text-slate-400">Live demonstration records logged across all inspection clusters</p>
+          </div>
+          <a href="#history" class="text-xs font-mono text-cyan-300 hover:text-cyan-200 flex items-center space-x-1 group">
+            <span>View Complete Archive (14,892)</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
+          </a>
+        </div>
+
+        <!-- Table Container with responsive overflow -->
+        <div class="glass-card rounded-2xl overflow-hidden border-[#51D7F4]/15">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#0b1c33]/90 text-slate-400 font-mono text-[11px] uppercase tracking-wider border-b border-slate-800">
+                  <th class="py-3.5 px-4 font-semibold">File Name & Identifier</th>
+                  <th class="py-3.5 px-4 font-semibold">Detection Type</th>
+                  <th class="py-3.5 px-4 font-semibold">Timestamp</th>
+                  <th class="py-3.5 px-4 font-semibold">Status</th>
+                  <th class="py-3.5 px-4 font-semibold">Result Telemetry</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 font-normal">
+                
+                <!-- Row 1: Image Flagged -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
+                        <i data-lucide="image" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">portrait_executive_id...</div>
+                        <div class="text-[10px] font-mono text-slate-400">1024×1024 PNG • #IMG-7402</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                      Image Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Today, 14:23:08</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span> Completed
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                        AI-GENERATED (97.4%)
+                      </span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="#image-workspace" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 hover:underline">Inspect Details →</a>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Video Deepfake -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 flex-shrink-0">
+                        <i data-lucide="film" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">sample_video.mp4</div>
+                        <div class="text-[10px] font-mono text-slate-400">1080p 30fps • #VID-9182</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-300 border border-blue-500/30">
+                      Video Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Today, 13:50:12</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span> Completed
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                      DEEPFAKE (97.8%)
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="#video-workspace" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 hover:underline">Inspect Details →</a>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Audio Clone -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                        <i data-lucide="waveform" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">exec_voicemail_demo.wav</div>
+                        <div class="text-[10px] font-mono text-slate-400">48kHz WAV • #AUD-4019</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                      Audio Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Today, 11:15:44</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span> Completed
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                      VOICE CLONE (96.4%)
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="#audio-workspace" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 hover:underline">Inspect Details →</a>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Authentic Press Video -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-brand-emerald flex-shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">press_conference_live.mp4</div>
+                        <div class="text-[10px] font-mono text-slate-400">4K ProRes • #VID-3011</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-300 border border-blue-500/30">
+                      Video Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Today, 09:42:19</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span> Completed
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      AUTHENTIC (99.2% ORGANIC)
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="#history" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 hover:underline">Inspect Details →</a>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Text Inspection (Requires Review) -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 flex-shrink-0">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">sample_text.txt</div>
+                        <div class="text-[10px] font-mono text-slate-400">486 words • #TX-9042</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                      Text Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Yesterday, 18:20:01</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span> Requires Review
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      MIXED / SYNTH PATTERN (94.6%)
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="#text-workspace" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 hover:underline">Inspect Details →</a>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Audio Stream (Processing) -->
+                <tr class="hover:bg-slate-800/30 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-brand-cyan flex-shrink-0">
+                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-cyan-400"></i>
+                      </div>
+                      <div>
+                        <div class="font-medium text-white">ambient_surveillance_04.aac</div>
+                        <div class="text-[10px] font-mono text-slate-400">Super-Resolution Pass • #AUD-4122</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                      Audio Forensics
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">Just now</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 radar-pulse mr-1.5"></span> Processing
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span class="text-[11px] font-mono text-slate-400">Calculating FFT Latents (64%)...</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <span class="text-xs font-mono text-slate-500">Live Stream</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           SECTION 8: BOTTOM STATUS & FOOTER
+           ============================================== -->
+      <footer class="pt-6 border-t border-slate-800/80 pb-6 space-y-4">
+        
+        <!-- Live System Status Strip -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between text-xs font-mono text-slate-400 bg-[#0a182b] p-4 rounded-xl border border-slate-800 gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4EDEA3]"></span>
+              <span class="text-slate-200 font-semibold">System Status: All Pipelines Nominal</span>
+            </div>
+            <span class="text-slate-600">|</span>
+            <div class="flex items-center space-x-1.5">
+              <span class="text-slate-400">AI Engine Status:</span>
+              <span class="text-amber-400 font-medium px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">Demo Mode</span>
+            </div>
+            <span class="text-slate-600">|</span>
+            <div>
+              <span>Latency:</span> <span class="text-cyan-300">18ms</span>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 text-slate-400">
+            <span>Core v2.4.1-prod</span>
+            <span class="text-slate-600">•</span>
+            <span>SHA-256 Validated</span>
+          </div>
+        </div>
+
+        <!-- Copyright & Disclaimer -->
+        <div class="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 px-1 gap-2">
+          <p>© 2026 TRUE AI SCAN — AI Forensic Intelligence Platform. Demonstration lab instance.</p>
+          <div class="flex space-x-4">
+            <a href="#compliance" class="hover:text-cyan-400 transition-colors">NIST / C2PA Standards</a>
+            <a href="#terms" class="hover:text-cyan-400 transition-colors">Forensic Integrity Policy</a>
+            <a href="#docs" class="hover:text-cyan-400 transition-colors">API Docs</a>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===============================
+       FRONTEND SCRIPTS & CHART SETUP
+       =============================== -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Mobile Sidebar Toggle
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    // Profile Dropdown Toggle
+    function toggleProfileDropdown() {
+      const dropdown = document.getElementById('profileDropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    // Notification Dropdown Toggle
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notificationDropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    // Close popups on outer click
+    window.addEventListener('click', (e) => {
+      const pBtn = document.getElementById('profileDropdownBtn');
+      const pDrop = document.getElementById('profileDropdown');
+      if (pBtn && pDrop && !pBtn.contains(e.target) && !pDrop.contains(e.target)) {
+        pDrop.classList.add('hidden');
+      }
+
+      const nBtn = document.getElementById('notificationBtn');
+      const nDrop = document.getElementById('notificationDropdown');
+      if (nBtn && nDrop && !nBtn.contains(e.target) && !nDrop.contains(e.target)) {
+        nDrop.classList.add('hidden');
+      }
+    });
+
+    // Setup Demonstration Charts via Chart.js
+    window.addEventListener('DOMContentLoaded', () => {
+      // 1. Scan Activity Line Chart
+      const ctxActivity = document.getElementById('scanActivityChart');
+      if (ctxActivity) {
+        new Chart(ctxActivity, {
+          type: 'line',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+              {
+                label: 'Total Scans',
+                data: [1200, 1850, 1600, 2400, 2100, 2800, 2942],
+                borderColor: '#51D7F4',
+                backgroundColor: 'rgba(81, 215, 244, 0.08)',
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: '#51D7F4',
+                pointRadius: 3
+              },
+              {
+                label: 'AI Flagged (Synthetic)',
+                data: [310, 480, 410, 690, 580, 810, 840],
+                borderColor: '#F87171',
+                backgroundColor: 'rgba(248, 113, 113, 0.05)',
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: '#F87171',
+                pointRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0d1d33',
+                borderColor: '#51D7F4',
+                borderWidth: 1,
+                titleFont: { family: 'JetBrains Mono', size: 12 },
+                bodyFont: { family: 'Inter', size: 11 },
+                padding: 10,
+                cornerRadius: 8
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              y: {
+                grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Classification Doughnut Chart
+      const ctxDoughnut = document.getElementById('classificationDoughnutChart');
+      if (ctxDoughnut) {
+        new Chart(ctxDoughnut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Authentic (Organic)', 'AI-Generated (Synthetic)', 'Requires Review'],
+            datasets: [{
+              data: [71.5, 27.6, 0.9],
+              backgroundColor: ['#4EDEA3', '#51D7F4', '#F59E0B'],
+              borderWidth: 2,
+              borderColor: '#0d1d33',
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '76%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0d1d33',
+                borderColor: 'rgba(81, 215, 244, 0.3)',
+                borderWidth: 1,
+                titleFont: { family: 'Inter', size: 12 },
+                bodyFont: { family: 'JetBrains Mono', size: 11 }
+              }
+            }
+          }
+        });
+      }
+    });
+
+    // Simulated Quick Action notifications
+    ['btn-start-image', 'btn-start-audio', 'btn-start-text', 'btn-start-video'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          console.log(`Navigating to workspace: ${id}`);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
